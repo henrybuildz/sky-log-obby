@@ -2,6 +2,8 @@
 
 An endless runner in the browser (Vite + TypeScript + Three.js). Custom physics, no external assets.
 
+**Play it: https://henrybuildz.github.io/sky-log-obby/**
+
 ## Run
 
     npm install
@@ -36,6 +38,12 @@ On desktop, M mutes, Q switches graphics quality and R (press twice) restarts.
   the card also resumes, and that finger can steer.
 - High quality uses a lower pixel ratio and cheaper ambient occlusion on phones. If a phone stays under
   45 fps for 5 seconds, a "Switch to Low?" button appears.
+
+## Deploy
+
+Every push to `main` runs `.github/workflows/deploy.yml`: `npm ci`, `npm run check-level`,
+`npm run build`, then publishes `dist/` to GitHub Pages. It can also be started by hand from the
+Actions tab. A failed check stops the publish.
 
 ## Install and offline
 
