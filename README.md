@@ -60,8 +60,9 @@ Actions tab. A failed check stops the publish.
 ## Install and offline
 
 The built game is a web app that can be added to the Home Screen (iPhone: Share > Add to Home Screen).
-Put the contents of `dist/` on any **HTTPS** host. After the first visit it works offline, and a new
-version takes over the next time the game is opened, never during a run.
+Put the contents of `dist/` on any **HTTPS** host. After the first visit it works offline. A new
+version is looked for whenever the game comes to the front, and takes over by reloading the start
+screen, never during a run.
 
 Over the plain `http://` network address the game plays, but offline use and keeping the screen awake
 need HTTPS. `npm run build && npm run preview` tries it on this computer (`http://localhost:4173`).

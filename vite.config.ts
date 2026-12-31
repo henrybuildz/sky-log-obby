@@ -18,12 +18,13 @@ function serviceWorker(): Plugin {
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(out, f)));
       const version = hash.digest('hex').slice(0, 10);
-      // No skipWaiting: a new version takes over only once the running game has been closed.
+      // A new version waits until the page, on its start screen, asks it to take over (see device.ts).
       writeFileSync(join(out, 'sw.js'), `const CACHE = 'skylog-${version}';
 const FILES = ${JSON.stringify(['./', ...files.map((f) => `./${f}`)])};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
 });
+self.addEventListener('message', (e) => { if (e.data === 'activate') self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) =>
     Promise.all(keys.filter((k) => k.startsWith('skylog-') && k !== CACHE).map((k) => caches.delete(k)))));

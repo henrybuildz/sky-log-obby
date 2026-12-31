@@ -23,7 +23,6 @@ import { canAddToIphoneHomeScreen, createFpsWatch, createWakeLock, lockPage, reg
 
 installFog();
 lockPage();
-registerServiceWorker();
 
 // ---------- saved records ----------
 const store = {
@@ -43,6 +42,7 @@ const store = {
 };
 
 const run = new Run({ sections: SECTIONS });
+registerServiceWorker(() => run.state === 'ready'); // updates only between runs
 let best = store.get('bestCoins', 0); // most coins banked in one run
 let totalCoins = store.get('totalCoins', 0);
 let bestAtStart = best;

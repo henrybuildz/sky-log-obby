@@ -48,12 +48,25 @@ export function canAddToIphoneHomeScreen() {
 }
 
 /**
- * Offline support, in the built game only. A new version downloads in the background and waits
- * until the game has been closed, so it never changes under a run.
+ * Offline support, in the built game only. A new version downloads in the background, then takes
+ * over and reloads the page as soon as `safe()` says so, so it never changes under a run.
  */
-export function registerServiceWorker() {
+export function registerServiceWorker(safe: () => boolean) {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  const sw = navigator.serviceWorker;
+  const hadOne = !!sw.controller; // the very first install needs no reload
+  let reloading = false;
+  sw.addEventListener('controllerchange', () => {
+    if (!hadOne || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  sw.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => { if (!document.hidden) reg.update().catch(() => {}); };
+    check();
+    document.addEventListener('visibilitychange', check);
+    setInterval(() => { if (reg.waiting && safe()) reg.waiting.postMessage('activate'); }, 500);
+  }).catch(() => {});
 }
 
 /** No scrolling, zooming, selecting or pull-to-refresh. */
