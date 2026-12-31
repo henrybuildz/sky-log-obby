@@ -53,7 +53,9 @@ export class Input {
       this.keys.add(e.code);
       if (e.repeat) return;
       if (JUMP.includes(e.code)) this.queued.jump = true;
-      if (!NOT_A_START.includes(e.code) && !e.code.startsWith('Shift')) this.queued.key = true;
+      // digits choose a flag, and Enter on a focused button presses that button
+      const forUi = /^(Digit|Numpad)[0-9]$/.test(e.code) || (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement);
+      if (!forUi && !NOT_A_START.includes(e.code) && !e.code.startsWith('Shift')) this.queued.key = true;
     });
     addEventListener('keyup', (e) => {
       if (e.code === 'Space') e.preventDefault();

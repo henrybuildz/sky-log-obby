@@ -6,6 +6,7 @@ import { Bot } from './bot.ts';
 import { Input } from './input.ts';
 import { FollowCamera } from './camera.ts';
 import { buildWorld } from './world.ts';
+import { FLAGS } from './flags.ts';
 import { GLOW_LAYER, OVERLAY_LAYER } from './layers.ts';
 import { Player } from './player.ts';
 import { Particles } from './effects.ts';
@@ -75,7 +76,8 @@ sun.shadow.normalBias = 0.04;
 sun.shadow.radius = 3;
 scene.add(hemi, sun, sun.target);
 
-const world = buildWorld();
+let flag = FLAGS.find((f) => f.id === store.get('flag', 'israel')) ?? FLAGS[0];
+const world = buildWorld(flag);
 scene.add(world.group);
 const player = new Player();
 scene.add(player.root);
@@ -160,6 +162,7 @@ function restart() {
 
 const ui: UI = new UI({
   restart,
+  flag: chooseFlag,
   pause: () => setPaused(true, true),
   resume: () => setPaused(false),
   low() {
@@ -178,6 +181,17 @@ const ui: UI = new UI({
   },
 }, input.touch);
 ui.setMuted(sound.muted);
+ui.setFlag(flag.id);
+
+/** The flag can be chosen on the start screen and the end card, never during a run. */
+function chooseFlag(id: string) {
+  const next = FLAGS.find((f) => f.id === id);
+  if (!next || paused || (run.state !== 'ready' && run.state !== 'over')) return;
+  flag = next;
+  store.set('flag', next.id);
+  world.setFlag(next);
+  ui.setFlag(next.id);
+}
 
 const moving = () => run.state === 'running' || run.state === 'dead';
 
@@ -203,6 +217,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') ui.press('restart');
   if (e.code === 'KeyM') ui.press('mute');
   if (e.code === 'KeyQ') ui.press('quality');
+  const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  if (digit) chooseFlag(FLAGS[Number(digit[1]) - 1]?.id);
 });
 // a tap resumes, for touch screens (added after Input's own listener, so this tap never jumps)
 addEventListener('pointerdown', (e) => {
@@ -333,8 +349,8 @@ function updateScene(dt: number) {
     if (gate.lit >= 0) gate.lit += dt;
     const t = gate.lit;
     const glow = t < 0 ? 0 : 0.28 + 0.14 * Math.sin(clock * 3.5) + 1.4 * Math.exp(-t * 2.2);
-    gate.materials[0].emissiveIntensity = glow * 0.2;
-    gate.materials[1].emissiveIntensity = glow;
+    gate.white.emissiveIntensity = glow * 0.2;
+    for (const trim of gate.trims) trim.emissiveIntensity = glow;
     // see through a gate that has come between the camera and the player,
     // or that stands in front of a log waiting out its countdown
     const behind = cam.camera.position.z - gate.position.z;
@@ -370,6 +386,7 @@ function updateScene(dt: number) {
   ui.hint(paused && !input.touch ? 'Paused · P, Esc or tap to resume' : '');
   if (input.touch) ui.pauseState(!paused && run.state !== 'over', paused && !countdown, Math.ceil(countdown));
   ui.demo(run.state === 'ready' && !paused);
+  ui.picker(run.state === 'ready' && !paused);
   const waiting = run.state === 'countdown' && !(paused && input.touch);
   ui.respawnCount(waiting ? Math.max(1, Math.ceil(RUN.countdown - run.stateTime)) : 0);
 }

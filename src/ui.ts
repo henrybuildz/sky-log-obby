@@ -2,14 +2,28 @@
 import './style.css';
 import * as icon from './icons.ts';
 import { RUN } from './config.ts';
+import { drawFlag, FLAGS } from './flags.ts';
 
 export interface Actions {
   restart(): void;
+  flag(id: string): void;
   mute(): boolean; // returns the new muted state
   quality(): void;
   pause(): void;
   resume(): void;
   low(): void; // the player accepted the offer
+}
+
+/** One small button per flag, showing it the normal way up. */
+function flagButtons() {
+  const picture = document.createElement('canvas');
+  picture.width = 120;
+  picture.height = 80;
+  return FLAGS.map((f, i) => {
+    drawFlag(picture.getContext('2d')!, f, 120, 80);
+    return `<button class="flag" data-flag="${f.id}" aria-label="${f.name} flag" title="${f.name} (${i + 1})">
+      <img src="${picture.toDataURL()}" alt=""></button>`;
+  }).join('');
 }
 
 export class UI {
@@ -20,6 +34,7 @@ export class UI {
   constructor(actions: Actions, touch: boolean) {
     this.touch = touch;
     this.root.id = 'ui';
+    const flags = flagButtons();
     this.root.innerHTML = `
       <div id="stats" class="sign">
         <div id="coinrow" aria-label="Coins">${icon.coin}<b id="coins">0</b></div>
@@ -56,6 +71,7 @@ export class UI {
         </div>
         <div id="startline" class="sign">${touch ? 'Tap to start' : 'Press any key to start'}</div>
       </div>
+      <div id="picker" class="flags gone" role="group" aria-label="Flag">${flags}</div>
       <div id="respawn" hidden>
         <b id="respawncount">5</b>
         <span class="sign">${touch ? 'Tap to skip' : 'Press any key to skip'}</span>
@@ -77,6 +93,7 @@ export class UI {
             <span aria-label="Total coins">${icon.coin}Total <b id="finaltotal">0</b></span>
           </div>
           <div id="note"></div>
+          <div class="flags" role="group" aria-label="Flag">${flags}</div>
           <button id="again" class="main">Play Again</button>
           <div id="tip" hidden>Share &gt; Add to Home Screen</div>
         </div>
@@ -93,6 +110,12 @@ export class UI {
       // a second finger (the first is still steering) never produces a click
       el.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) el.click(); });
     };
+    for (const button of this.root.querySelectorAll<HTMLElement>('.flag')) {
+      button.addEventListener('click', () => {
+        actions.flag(button.dataset.flag!);
+        button.blur();
+      });
+    }
     on('pausebtn', actions.pause);
     on('resume', actions.resume);
     on('lowbtn', () => {
@@ -157,6 +180,13 @@ export class UI {
 
   flipCoin() { this.animate(this.el('coinrow').firstElementChild!, 'flip'); }
   bounceBest() { this.animate(this.el('bestwrap'), 'bounce'); }
+
+  /** The flag buttons of the start screen. */
+  picker(show: boolean) { this.el('picker').classList.toggle('gone', !show); }
+
+  setFlag(id: string) {
+    for (const b of this.root.querySelectorAll<HTMLElement>('.flag')) b.setAttribute('aria-pressed', String(b.dataset.flag === id));
+  }
 
   /** The animated how-to-play of the start screen. It fades out when the run starts. */
   demo(show: boolean) { this.el('demo').classList.toggle('gone', !show); }

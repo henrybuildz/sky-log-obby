@@ -121,6 +121,28 @@ button.main { background: #1565e8; color: #fff; font-size: 19px; padding: 10px 3
   #respawn span { font-size: 13px; padding: 6px 9px; } /* between the coin sign and the pause button */
 }
 
+/* flag buttons: a column under the coin sign, clear of the course; a row on the end card */
+.flags { display: flex; justify-content: center; gap: 8px; }
+.flag { width: 46px; height: 36px; padding: 3px; flex: none; position: relative; }
+.flag img { display: block; width: 100%; height: 100%; border-radius: 3px; box-shadow: 0 0 0 1px rgba(11,31,77,.35); }
+.flag[aria-pressed="true"] { background: #1565e8; box-shadow: 0 0 0 3px #ffc61a, 0 6px 0 var(--blue); translate: 0 -2px; }
+.flag[aria-pressed="true"]::after {
+  content: '\2713'; position: absolute; right: -7px; top: -8px; width: 17px; height: 17px; border-radius: 50%;
+  background: #ffc61a; border: 2px solid var(--navy); font-size: 11px; line-height: 17px; font-weight: 900; color: var(--navy);
+}
+#picker {
+  position: fixed; left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 140px);
+  flex-direction: column; gap: 11px; pointer-events: none; transition: opacity .25s, visibility .25s;
+}
+#picker .flag { pointer-events: auto; }
+#picker.gone { opacity: 0; visibility: hidden; }
+#finish .flags { gap: 7px; margin: 6px 0 14px; }
+#finish .flag { width: 44px; height: 34px; }
+@media (max-height: 500px) {
+  #picker { top: calc(max(10px, env(safe-area-inset-top)) + 136px); gap: 9px; }
+  #picker .flag { height: 32px; }
+}
+
 /* how to play, floating under the log on the start screen */
 #demo {
   position: fixed; left: 50%; bottom: max(3vh, env(safe-area-inset-bottom)); transform: translateX(-50%);

@@ -1,7 +1,7 @@
 /** Every texture in the game is drawn here, in code. */
 import * as THREE from 'three';
+import { drawFlag, type Emblem, type Flag } from './flags.ts';
 
-export const FLAG_BLUE = '#0038B8';
 const FONT = "800 64px ui-rounded, 'SF Pro Rounded', Nunito, 'Arial Rounded MT Bold', system-ui, sans-serif";
 
 function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, color = true) {
@@ -15,21 +15,17 @@ function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => voi
   return t;
 }
 
-/** Outlined Star of David on a transparent background. */
-export const starTexture = () =>
-  canvas(256, 256, (g) => {
-    g.strokeStyle = FLAG_BLUE;
-    g.lineWidth = 20;
-    g.lineJoin = 'miter';
-    for (const turn of [0, Math.PI]) {
-      g.beginPath();
-      for (let i = 0; i < 3; i++) {
-        const a = turn - Math.PI / 2 + (i * Math.PI * 2) / 3;
-        g.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112);
-      }
-      g.closePath();
-      g.stroke();
-    }
+/** A flag's emblem on a transparent background. */
+export const emblemTexture = (emblem: Emblem) => canvas(256, 256, (g) => emblem.draw(g));
+
+/** The whole flag, upright, on a `w` x `h` picture. A thin rim sets white edges off from white slabs. */
+export const flagTexture = (flag: Flag, w: number, h: number, rim = false) =>
+  canvas(w, h, (g) => {
+    drawFlag(g, flag, w, h);
+    if (!rim) return;
+    g.strokeStyle = '#7d8aa8';
+    g.lineWidth = 8;
+    g.strokeRect(0, 0, w, h);
   });
 
 /** Floating name plate. `num` draws the blue number circle. */
@@ -71,6 +67,11 @@ export const blobTexture = () =>
     r.addColorStop(1, 'rgba(0,10,40,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = 'rgba(255,255,255,0.5)';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(64, 64, 55, 0, Math.PI * 2);
+    g.stroke();
   });
 
 /** Growth rings for the flat cut top of the log. */

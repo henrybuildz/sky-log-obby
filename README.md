@@ -22,9 +22,21 @@ The log runs on its own and gets faster the further you go (14 to 26, reached at
 | Steer | A / D or left / right arrows | swipe or hold and slide |
 | Jump | Space, W or up arrow | tap, or touch with a second finger |
 | Pause | P or Esc | pause button, top right |
+| Choose a flag | 1–5 or click, between runs | tap, between runs |
 
 The game also pauses when the tab is hidden, and on phones when the phone is turned.
 On desktop, M mutes, Q switches graphics quality and R (press twice) restarts.
+
+### Flags
+
+Israel (default), Palestine, Prussia, Russia and Ukraine. Choose one on the start screen or the
+"Run over" card; the choice is saved and cannot change during a run. A flag changes the platforms,
+slab sides, gates and pillars. On the platforms the stripes run along the course, with the flag's top
+edge on the left and the pole side nearest the player.
+
+Each flag is one entry in `src/flags.ts`: name, stripes, emblem or triangle, and the colours of the
+edge lines, slab base, pillars and gate trim. To add one, add an entry (and a drawing function if it
+has an emblem). The list is kept in alphabetical order.
 
 ### Touch
 
@@ -81,6 +93,7 @@ The icon is drawn by `tools/make-icons.ts`; `npm run icons` rewrites the PNGs in
 |---|---|
 | Touch steering | `TOUCH` in `src/config.ts`, `src/input.ts` |
 | Wake lock, slow-phone check, install tip, service worker | `src/device.ts`, `vite.config.ts` |
+| Flags | `src/flags.ts` |
 | Checkpoint light | `src/lightring.ts` |
 | Speed ramp, lives, fall countdown, course streaming | `RUN` in `src/config.ts` |
 | Jump, gravity, steering, camera, graphics strength | the rest of `src/config.ts` |
